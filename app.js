@@ -13,6 +13,7 @@ const OPENING_LINES = {
   'cool-girls':            'Maybe there\'s no cool girls for you',
   'alice-in-love':         'Dreams is a wonderful place to be',
   'honey-boy':             'Honey Boy, I\'m all yours',
+  'someday':               'Baby, I will not wake up someday',
   'lonely':                'When you\'re lonely by yourself',
   'tripping-on-acid':      'I\'m spinning in my own world',
   'not-coming-home':       'Sweetie, Daddy\'s not coming home',
