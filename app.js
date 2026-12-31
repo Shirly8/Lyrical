@@ -1,684 +1,653 @@
-const music = new Audio('audio/come-on.mp3');
+// ════════════════════════════════════
+//  app2.js — Song Cinema
+// ════════════════════════════════════
 
-// Track currently playing song slug (name-based identifier)
-let currentSongSlug = 'come-on';
-
-// Function to load text file
-async function loadTextFile(filepath) {
-    try {
-        const response = await fetch(filepath);
-        if (response.ok) {
-            const text = await response.text();
-            return text.trim().replace(/\n/g, '<br>');
-        }
-    } catch (error) {
-        console.log(`Could not load ${filepath}`);
-    }
-    return '';
-}
-
-// Collections-based song structure
-const collections = {
-    "antisocial-social-club": {
-        name: "Antisocial Social Club",
-        poster: "img/AntiSocialClub.jpg",
-        songs: [
-            { slug: "come-on", title: "Come on", subtitle: "Antisocial Social Club ft. Torin!", audioFile: "come-on.mp3" },
-            { slug: "volcano", title: "Volcano", subtitle: "Antisocial Social Club", audioFile: "volcano.mp3" },
-            { slug: "night-shift", title: "Night Shift", subtitle: "Antisocial Social Club", audioFile: "night-shift.mp3" },
-            { slug: "stargazing", title: "Stargazing", subtitle: "Antisocial Social Club", audioFile: "stargazing.mp3" },
-            { slug: "surfin", title: "Surfin", subtitle: "Antisocial Social Club", audioFile: "surfin.mp3" },
-            { slug: "sunbeam", title: "Sunbeam", subtitle: "Antisocial Social Club", audioFile: "sunbeam.mp3" },
-            { slug: "broken-heart", title: "Broken Heart", subtitle: "Antisocial Social Club", audioFile: "broken-heart.mp3" },
-            { slug: "iris-city", title: "Iris City", subtitle: "Antisocial Social Club", audioFile: "iris-city.mp3" },
-            { slug: "high-speed-chasing", title: "High speed Chasing", subtitle: "Antisocial Social Club", audioFile: "high-speed-chasing.mp3" }
-        ]
-    },
-    "alice-in-love": {
-        name: "alice in love",
-        poster: "img/Alice in Love.jpg",
-        songs: [
-            { slug: "love-you-forever", title: "love you forever", subtitle: "alice in love", audioFile: "love-you-forever.mp3" },
-            { slug: "early-morning-talking", title: "early morning talking", subtitle: "alice in love", audioFile: "early-morning-talking.mp3" },
-            { slug: "best-wishes", title: "best wishes", subtitle: "alice in love", audioFile: "best-wishes.mp3" },
-            { slug: "cherry-blossom", title: "cherry blossom", subtitle: "alice in love", audioFile: "cherry-blossom.mp3" },
-            { slug: "blade-runner", title: "blade runner", subtitle: "alice in love", audioFile: "blade-runner.mp3" },
-            { slug: "wes-street", title: "wes street", subtitle: "alice in love", audioFile: "wes-street.mp3" },
-            { slug: "can-you", title: "can you", subtitle: "alice in love", audioFile: "can-you.mp3" },
-            { slug: "cool-girls", title: "cool girls", subtitle: "alice in love", audioFile: "cool-girls.mp3" },
-            { slug: "alice-in-love", title: "alice in love", subtitle: "alice in love", audioFile: "alice-in-love.mp3" },
-            { slug: "honey-boy", title: "honey boy", subtitle: "alice in love", audioFile: "honey-boy.mp3" }
-        ]
-    },
-    "3am": {
-        name: "3AM",
-        poster: "img/3Am.jpg",
-        songs: [
-            { slug: "lonely", title: "LONELY", subtitle: "3AM", audioFile: "lonely.mp3" },
-            { slug: "tripping-on-acid", title: "TRIPPING ON ACID", subtitle: "3AM", audioFile: "tripping-on-acid.mp3" },
-            { slug: "not-coming-home", title: "NOT COMING HOME", subtitle: "3AM", audioFile: "not-coming-home.mp3" },
-            { slug: "hands-low", title: "HANDS LOW", subtitle: "3AM", audioFile: "hands-low.mp3" },
-            { slug: "last-words", title: "LAST WORDS", subtitle: "3AM", audioFile: "last-words.mp3" },
-            { slug: "missing-girl", title: "MISSING GIRL", subtitle: "3AM", audioFile: "missing-girl.mp3" },
-            { slug: "ozone", title: "OZONE", subtitle: "3AM [Chase Atlantic]", audioFile: "ozone.mp3" },
-            {slug: "pearl", title: "PEARL", subtitle: "3AM", audioFile: "pearl.mp3"},
-            { slug: "i-know", title: "I KNOW", subtitle: "3AM", audioFile: "i-know.mp3" }
-        ]
-    }
+const OPENING_LINES = {
+  'love-you-forever':      'I went too far, I wound your scars',
+  'early-morning-talking': 'No, I don\'t need you in the morning',
+  'best-wishes':           'You two look so good',
+  'cherry-blossom':        'Cherry blossom, smiling in the morning',
+  'blade-runner':          'People come here',
+  'wes-street':            'I\'ll be down the wes street',
+  'can-you':               'Give a paradise',
+  'cool-girls':            'Maybe there\'s no cool girls for you',
+  'alice-in-love':         'Dreams is a wonderful place to be',
+  'honey-boy':             'Honey Boy, I\'m all yours',
+  'lonely':                'When you\'re lonely by yourself',
+  'tripping-on-acid':      'I\'m spinning in my own world',
+  'not-coming-home':       'Sweetie, Daddy\'s not coming home',
+  'hands-low':             'Hands low',
+  'last-words':            'With my wrist tied on',
+  'missing-girl':          'I wonder what my face is like',
+  'ozone':                 'Numb at 3AM, dissolving in ozone',
+  'pearl':                 'Deserved something more',
+  'i-know':                'Your heart is getting tighter',
+  'come-on':               'Someone said we were never soulmates',
+  'volcano':               'Like a volcano erupting',
+  'night-shift':           'Working through the dark alone',
+  'stargazing':            'I see the starlight outside',
+  'surfin':                'It\'s the life that we dream about',
+  'sunbeam':               'You wanna know where I\'m going',
+  'broken-heart':          '\'Cuz you\'re the first in forever',
+  'iris-city':             'Don\'t be afraid to fall',
+  'high-speed-chasing':    'High-speed chasing',
 };
 
-// Flatten songs into a single array for backwards compatibility with existing code
-// Process in the order they appear in the HTML: alice-in-love, 3am, antisocial-social-club
-const songs = [];
-let songId = 1;
-const collectionOrder = ['alice-in-love', '3am', 'antisocial-social-club'];
-for (const collectionSlug of collectionOrder) {
-    const collection = collections[collectionSlug];
-    for (const song of collection.songs) {
-        songs.push({
-            id: String(songId++),
-            slug: song.slug,
-            songName: `${song.title} <br><div class="subtitle">${song.subtitle}</div>`,
-            poster: collection.poster,
-            audioFile: song.audioFile,
-            collection: collectionSlug
-        });
-    }
+const HERO_RAIN_WORDS = [
+  'cherry blossom', 'smiling in the morning', 'don\'t leave me alone',
+  'the city is red', 'alone in the crowd', 'poems to songs',
+  'songs to story', '3AM', 'last words', 'honey boy',
+  'stargazing', 'iris city', 'alice in love', 'lonely by yourself',
+  'give a paradise', 'blade runner', 'high speed chasing',
+];
+
+// ── Audio state ──────────────────────────────────────────────────
+const music        = new Audio();
+let currentSongSlug = '';
+let songs          = [];
+let index          = 0;
+let isSeeking      = false;
+
+// ── DOM refs ─────────────────────────────────────────────────────
+const masterPlay   = document.getElementById('masterPlay');
+const posterEl     = document.getElementById('poster_master_play');
+const titleEl      = document.getElementById('title');
+const titleSubEl   = document.getElementById('titleSub');
+const currentStart = document.getElementById('currentStart');
+const currentEnd   = document.getElementById('currentEnd');
+const seek         = document.getElementById('seek');
+const bar2         = document.getElementById('bar2');
+const progDot      = document.getElementById('progDot');
+const volInput     = document.getElementById('vol');
+const volBar       = document.getElementById('vol_bar');
+const volIcon      = document.getElementById('vol_icon');
+const popup        = document.getElementById('popup');
+const popupLabel   = document.getElementById('popupLabel');
+const lyricsEl     = document.getElementById('lyricsContainer');
+
+// ── Helpers ──────────────────────────────────────────────────────
+function fmt(s) {
+  return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 }
 
-// Don't auto-populate - let HTML control what's displayed
-// The songs array is just for looking up info by ID
+async function loadText(path) {
+  try {
+    const r = await fetch(path);
+    if (r.ok) return (await r.text()).trim().replace(/\n/g, '<br>');
+  } catch {}
+  return '';
+}
 
+function clamp01(v) { return Math.max(0, Math.min(1, v)); }
 
-let masterPlay = document.getElementById('masterPlay');
+// ── Play a song ───────────────────────────────────────────────────
+function playSong(entry) {
+  currentSongSlug      = entry.slug;
+  music.src            = `audio/${entry.audioFile}`;
+  posterEl.src         = entry.poster;
+  titleEl.textContent  = entry.title;
+  const album = MUSIC_DATA.albums.find(item => item.id === entry.albumId);
+  const scene = album ? album.songs.findIndex(song => song.slug === entry.slug) + 1 : 0;
+  titleSubEl.textContent = album && scene
+    ? `${album.name} · scene ${String(scene).padStart(2, '0')}`
+    : entry.subtitle;
+  music.play();
+  masterPlay.innerHTML = '<i class="bi bi-pause-fill"></i>';
+  document.querySelectorAll('.vinyl-disc').forEach(d => d.classList.add('spinning'));
+  syncPlayStates();
+}
 
-masterPlay.addEventListener('click',()=>{
-    if (music.paused || music.currentTime <=0) {
-        music.play();
-        masterPlay.classList.remove('bi-play-fill');
-        masterPlay.classList.add('bi-pause-fill');
-    } else {
-        music.pause();
-        masterPlay.classList.add('bi-play-fill');
-        masterPlay.classList.remove('bi-pause-fill');
-     }
-} )
+function syncPlayStates() {
+  const playing = !music.paused;
+  document.querySelectorAll('.st-card').forEach(el => {
+    const isThis = el.dataset.slug === currentSongSlug;
+    el.classList.toggle('playing', isThis && playing);
+    const btn = el.querySelector('.stc-play-btn');
+    if (btn) btn.innerHTML = (isThis && playing)
+      ? '<i class="bi bi-pause-fill"></i>'
+      : '<i class="bi bi-play-fill"></i>';
+  });
+  document.querySelectorAll('.vinyl-disc').forEach(d => {
+    d.classList.toggle('spinning', playing);
+  });
+}
 
-//POPUP FOR LYRICS (Desktop sidebar button)
-document.getElementById('lyricsButton').addEventListener('click', async function() {
-    let popup = document.getElementById('popup');
-    let lyricsContainer = document.getElementById('lyricsContainer');
-    popup.style.display = 'block';
-    popup.style.backgroundColor = 'DarkPurple';
-    popup.style.color = 'white';
-
-    // Load lyrics from file based on current song slug
-    const lyricsText = await loadTextFile(`lyrics/${currentSongSlug}.txt`);
-    if (lyricsText) {
-        lyricsContainer.innerHTML = lyricsText;
-    } else {
-        lyricsContainer.innerHTML = 'Lyrics not available for this song.';
-    }
-});
-
-//POPUP FOR LYRICS (Mobile player button)
-document.getElementById('lyricsButtonMobile').addEventListener('click', async function() {
-    let popup = document.getElementById('popup');
-    let lyricsContainer = document.getElementById('lyricsContainer');
-    popup.style.display = 'block';
-    popup.style.backgroundColor = 'DarkPurple';
-    popup.style.color = 'white';
-
-    // Load lyrics from file based on current song slug
-    const lyricsText = await loadTextFile(`lyrics/${currentSongSlug}.txt`);
-    if (lyricsText) {
-        lyricsContainer.innerHTML = lyricsText;
-    } else {
-        lyricsContainer.innerHTML = 'Lyrics not available for this song.';
-    }
-});
-
-//POPUP FOR SONG MEANING (Desktop sidebar button)
-document.getElementById('songsButton').addEventListener('click', async function() {
-    let popup = document.getElementById('popup');
-    let lyricsContainer = document.getElementById('lyricsContainer');
-    popup.style.display = 'block';
-    popup.style.backgroundColor = 'DarkPurple';
-    popup.style.color = 'white';
-
-    // Load song meaning from file based on current song slug
-    const meaningText = await loadTextFile(`Meanings/${currentSongSlug}.txt`);
-    if (meaningText) {
-        lyricsContainer.innerHTML = meaningText;
-    } else {
-        lyricsContainer.innerHTML = 'Song meaning not available for this song.';
-    }
-});
-
-//POPUP FOR SONG MEANING (Mobile player button)
-document.getElementById('songsButtonMobile').addEventListener('click', async function() {
-    let popup = document.getElementById('popup');
-    let lyricsContainer = document.getElementById('lyricsContainer');
-    popup.style.display = 'block';
-    popup.style.backgroundColor = 'DarkPurple';
-    popup.style.color = 'white';
-
-    // Load song meaning from file based on current song slug
-    const meaningText = await loadTextFile(`Meanings/${currentSongSlug}.txt`);
-    if (meaningText) {
-        lyricsContainer.innerHTML = meaningText;
-    } else {
-        lyricsContainer.innerHTML = 'Song meaning not available for this song.';
-    }
-});
-
-
-let playy = document.getElementById('playy');
-
-playy.addEventListener('click', ()=> {
+// ── Master play/pause ─────────────────────────────────────────────
+masterPlay.addEventListener('click', () => {
+  if (music.paused) {
     music.play();
-})
-
-
-const makeAllPlays = () =>{
-    Array.from(document.getElementsByClassName('playListPlay')).forEach((element)=>{
-            element.classList.add('bi-play-circle-fill');
-            element.classList.remove('bi-pause-circle-fill');
-    })
-}
-const makeAllBackgrounds = () =>{
-    Array.from(document.getElementsByClassName('songItem')).forEach((element)=>{
-            element.style.background = "rgb(105, 105, 170, 0)";
-    })
-}
-
-let index = 0;
-let poster_master_play = document.getElementById('poster_master_play');
-let title = document.getElementById('title');
-Array.from(document.getElementsByClassName('playListPlay')).forEach((element)=>{
-    element.addEventListener('click', (e)=>{
-        index = e.target.id;
-        makeAllPlays();
-        e.target.classList.remove('bi-play-circle-fill');
-        e.target.classList.add('bi-pause-circle-fill');
-
-        // Get the song info including audio file
-        let song_info = songs.filter((ele)=>{
-            return ele.id == index;
-        })
-
-        if (song_info.length > 0) {
-            let {songName, poster, audioFile, slug} = song_info[0];
-            currentSongSlug = slug; // Update current song slug for lyrics/meanings
-            music.src = `audio/${audioFile}`;
-            poster_master_play.src = poster;
-            title.innerHTML = songName;
-        }
-
-        music.play();
-        masterPlay.classList.remove('bi-play-fill');
-        masterPlay.classList.add('bi-pause-fill');
-        music.addEventListener('ended',()=>{
-            masterPlay.classList.add('bi-play-fill');
-            masterPlay.classList.remove('bi-pause-fill');
-        })
-        makeAllBackgrounds();
-        Array.from(document.getElementsByClassName('songItem'))[`${index-1}`].style.background = "rgb(105, 105, 170, .1)";
-    })
-})
-
-
-let currentStart = document.getElementById('currentStart');
-let currentEnd = document.getElementById('currentEnd');
-let seek = document.getElementById('seek');
-let bar2 = document.getElementById('bar2');
-let dot = document.getElementsByClassName('dot')[0];
-
-// Track if user is currently seeking
-let isSeeking = false;
-
-// Prevent progress bar updates while dragging
-seek.addEventListener('mousedown', ()=>{
-    isSeeking = true;
-})
-
-seek.addEventListener('mouseup', ()=>{
-    isSeeking = false;
-})
-
-// Also handle touch events for mobile
-seek.addEventListener('touchstart', ()=>{
-    isSeeking = true;
-})
-
-seek.addEventListener('touchend', ()=>{
-    isSeeking = false;
-})
-
-music.addEventListener('timeupdate',()=>{
-    let music_curr = music.currentTime;
-    let music_dur = music.duration;
-
-    // Check if duration is valid
-    if (isNaN(music_dur) || music_dur === 0) {
-        return;
-    }
-
-    let min = Math.floor(music_dur/60);
-    let sec = Math.floor(music_dur%60);
-    if (sec<10) {
-        sec = `0${sec}`
-    }
-    currentEnd.innerText = `${min}:${sec}`;
-
-    let min1 = Math.floor(music_curr/60);
-    let sec1 = Math.floor(music_curr%60);
-    if (sec1<10) {
-        sec1 = `0${sec1}`
-    }
-    currentStart.innerText = `${min1}:${sec1}`;
-
-    // Only update progress bar if user is not currently seeking
-    if (!isSeeking) {
-        let progressbar = parseInt((music.currentTime/music.duration)*100);
-        seek.value = progressbar;
-        let seekbar = seek.value;
-        bar2.style.width = `${seekbar}%`;
-        dot.style.left = `${seekbar}%`;
-    }
-})
-
-// Use 'input' event for real-time seeking while dragging
-seek.addEventListener('input', ()=>{
-    if (!isNaN(music.duration) && music.duration > 0) {
-        music.currentTime = seek.value * music.duration/100;
-        // Update visual bar while dragging
-        let seekbar = seek.value;
-        bar2.style.width = `${seekbar}%`;
-        dot.style.left = `${seekbar}%`;
-    }
-})
-
-// Also support 'change' event for clicking directly on the bar
-seek.addEventListener('change', ()=>{
-    if (!isNaN(music.duration) && music.duration > 0) {
-        music.currentTime = seek.value * music.duration/100;
-    }
-})
-
-music.addEventListener('ended', ()=>{
-    // Auto-advance to next song
-    index -= 0;
-    index += 1;
-    if (index > Array.from(document.getElementsByClassName('songItem')).length) {
-        index = 1;
-    }
-
-    // Get the song info including audio file
-    let song_info = songs.filter((ele)=>{
-        return ele.id == index;
-    })
-
-    if (song_info.length > 0) {
-        let {songName, poster, audioFile, slug} = song_info[0];
-        currentSongSlug = slug; // Update current song slug for lyrics/meanings
-        music.src = `audio/${audioFile}`;
-        poster_master_play.src = poster;
-        title.innerHTML = songName;
-
-        // Auto-play the next song
-        music.play();
-        masterPlay.classList.remove('bi-play-fill');
-        masterPlay.classList.add('bi-pause-fill');
-    }
-
-    makeAllPlays();
-
-    // Update the UI to show current playing song
-    let currentPlayButton = document.getElementById(`${index}`);
-    if (currentPlayButton) {
-        currentPlayButton.classList.remove('bi-play-circle-fill');
-        currentPlayButton.classList.add('bi-pause-circle-fill');
-    }
-
-    makeAllBackgrounds();
-    let songItems = Array.from(document.getElementsByClassName('songItem'));
-    if (songItems[index-1]) {
-        songItems[index-1].style.background = "rgb(105, 105, 170, .1)";
-    }
-})
-
-document.getElementById('exitButton').addEventListener('click', function() {
-    let popup = document.getElementById('popup');
-    popup.style.display = 'none';
+    masterPlay.innerHTML = '<i class="bi bi-pause-fill"></i>';
+  } else {
+    music.pause();
+    masterPlay.innerHTML = '<i class="bi bi-play-fill"></i>';
+  }
+  syncPlayStates();
 });
 
+// ── Progress ──────────────────────────────────────────────────────
+seek.addEventListener('mousedown',  () => { isSeeking = true; });
+seek.addEventListener('mouseup',    () => { isSeeking = false; });
+seek.addEventListener('touchstart', () => { isSeeking = true; });
+seek.addEventListener('touchend',   () => { isSeeking = false; });
+seek.addEventListener('input', () => {
+  if (!isNaN(music.duration) && music.duration > 0) {
+    music.currentTime = (seek.value / 100) * music.duration;
+    bar2.style.width  = seek.value + '%';
+    progDot.style.left = seek.value + '%';
+  }
+});
 
-let vol_icon = document.getElementById('vol_icon');
-let vol = document.getElementById('vol');
-let vol_dot = document.getElementById('vol_dot');
-let vol_bar = document.getElementsByClassName('vol_bar')[0];
+music.addEventListener('timeupdate', () => {
+  const dur = music.duration;
+  if (isNaN(dur) || dur === 0) return;
+  currentEnd.textContent   = fmt(dur);
+  currentStart.textContent = fmt(music.currentTime);
+  if (!isSeeking) {
+    const pct = (music.currentTime / dur) * 100;
+    seek.value         = pct;
+    bar2.style.width   = pct + '%';
+    progDot.style.left = pct + '%';
+  }
+});
 
-// Set volume to 100% on page load
-music.volume = 1.0;
-vol.value = 100;
-vol_bar.style.width = '100%';
-vol_dot.style.left = '100%';
-vol_icon.classList.add('bi-volume-up-fill');
+music.addEventListener('ended', () => {
+  index = index >= songs.length ? 1 : index + 1;
+  const s = songs[index - 1];
+  if (s) playSong(s);
+});
 
-vol.addEventListener('change', ()=>{
-    if (vol.value == 0) {
-        vol_icon.classList.remove('bi-volume-down-fill');
-        vol_icon.classList.add('bi-volume-mute-fill');
-        vol_icon.classList.remove('bi-volume-up-fill');
-    }
-    if (vol.value > 0) {
-        vol_icon.classList.add('bi-volume-down-fill');
-        vol_icon.classList.remove('bi-volume-mute-fill');
-        vol_icon.classList.remove('bi-volume-up-fill');
-    }
-    if (vol.value > 50) {
-        vol_icon.classList.remove('bi-volume-down-fill');
-        vol_icon.classList.remove('bi-volume-mute-fill');
-        vol_icon.classList.add('bi-volume-up-fill');
-    }
+music.addEventListener('pause', syncPlayStates);
+music.addEventListener('play',  syncPlayStates);
 
-    let vol_a = vol.value;
-    vol_bar.style.width = `${vol_a}%`;
-    vol_dot.style.left = `${vol_a}%`;
-    music.volume = vol_a/100;
-})
+// ── Volume ────────────────────────────────────────────────────────
+music.volume = 1;
+volInput.value = 100;
+volBar.style.width = '100%';
 
+volInput.addEventListener('input', () => {
+  const v = volInput.value;
+  volBar.style.width = v + '%';
+  music.volume = v / 100;
+  volIcon.className = v == 0 ? 'bi bi-volume-mute-fill'
+    : v > 50 ? 'bi bi-volume-up-fill'
+    : 'bi bi-volume-down-fill';
+});
 
+// ── Back / Next ───────────────────────────────────────────────────
+document.getElementById('back').addEventListener('click', () => {
+  index = index <= 1 ? songs.length : index - 1;
+  playSong(songs[index - 1]);
+});
 
-let back = document.getElementById('back');
-let next = document.getElementById('next');
+document.getElementById('next').addEventListener('click', () => {
+  index = index >= songs.length ? 1 : index + 1;
+  playSong(songs[index - 1]);
+});
 
-back.addEventListener('click', ()=>{
-    index -= 1;
-    if (index < 1) {
-        index = Array.from(document.getElementsByClassName('songItem')).length;
-    }
-
-    // Get the song info including audio file
-    let song_info = songs.filter((ele)=>{
-        return ele.id == index;
-    })
-
-    if (song_info.length > 0) {
-        let {songName, poster, audioFile, slug} = song_info[0];
-        currentSongSlug = slug; // Update current song slug for lyrics/meanings
-        music.src = `audio/${audioFile}`;
-        poster_master_play.src = poster;
-        title.innerHTML = songName;
-    }
-
+// ── Hero play ─────────────────────────────────────────────────────
+document.getElementById('playy').addEventListener('click', () => {
+  if (index === 0 && songs.length > 0) {
+    index = 1; playSong(songs[0]);
+  } else if (!music.paused) {
+    music.pause();
+    masterPlay.innerHTML = '<i class="bi bi-play-fill"></i>';
+  } else {
     music.play();
-    makeAllPlays()
+    masterPlay.innerHTML = '<i class="bi bi-pause-fill"></i>';
+  }
+  syncPlayStates();
+});
 
-    document.getElementById(`${index}`).classList.remove('bi-play-fill');
-    document.getElementById(`${index}`).classList.add('bi-pause-fill');
-    makeAllBackgrounds();
-    Array.from(document.getElementsByClassName('songItem'))[`${index-1}`].style.background = "rgb(105, 105, 170, .1)";
-
-})
-next.addEventListener('click', ()=>{
-    index -= 0;
-    index += 1;
-    if (index > Array.from(document.getElementsByClassName('songItem')).length) {
-        index = 1;
-        }
-
-    // Get the song info including audio file
-    let song_info = songs.filter((ele)=>{
-        return ele.id == index;
-    })
-
-    if (song_info.length > 0) {
-        let {songName, poster, audioFile, slug} = song_info[0];
-        currentSongSlug = slug; // Update current song slug for lyrics/meanings
-        music.src = `audio/${audioFile}`;
-        poster_master_play.src = poster;
-        title.innerHTML = songName;
-    }
-
-    music.play();
-    makeAllPlays()
-
-    document.getElementById(`${index}`).classList.remove('bi-play-fill');
-    document.getElementById(`${index}`).classList.add('bi-pause-fill');
-    makeAllBackgrounds();
-    Array.from(document.getElementsByClassName('songItem'))[`${index-1}`].style.background = "rgb(105, 105, 170, .1)";
-
-})
-
-
-// Scroll functionality for all three sections with endless scrolling
-let left_scroll_1 = document.getElementById('left_scroll_1');
-let right_scroll_1 = document.getElementById('right_scroll_1');
-let pop_song_1 = document.getElementById('pop_song_1');
-
-left_scroll_1.addEventListener('click', ()=>{
-    pop_song_1.scrollLeft -= 330;
-    // Endless scroll - if at beginning, jump to end
-    if (pop_song_1.scrollLeft <= 0) {
-        pop_song_1.scrollLeft = pop_song_1.scrollWidth - pop_song_1.clientWidth;
-    }
-})
-right_scroll_1.addEventListener('click', ()=>{
-    pop_song_1.scrollLeft += 330;
-    // Endless scroll - if at end, jump to beginning
-    if (pop_song_1.scrollLeft >= pop_song_1.scrollWidth - pop_song_1.clientWidth) {
-        pop_song_1.scrollLeft = 0;
-    }
-})
-
-let left_scroll_2 = document.getElementById('left_scroll_2');
-let right_scroll_2 = document.getElementById('right_scroll_2');
-let pop_song_2 = document.getElementById('pop_song_2');
-
-left_scroll_2.addEventListener('click', ()=>{
-    pop_song_2.scrollLeft -= 330;
-    // Endless scroll - if at beginning, jump to end
-    if (pop_song_2.scrollLeft <= 0) {
-        pop_song_2.scrollLeft = pop_song_2.scrollWidth - pop_song_2.clientWidth;
-    }
-})
-right_scroll_2.addEventListener('click', ()=>{
-    pop_song_2.scrollLeft += 330;
-    // Endless scroll - if at end, jump to beginning
-    if (pop_song_2.scrollLeft >= pop_song_2.scrollWidth - pop_song_2.clientWidth) {
-        pop_song_2.scrollLeft = 0;
-    }
-})
-
-let left_scroll_3 = document.getElementById('left_scroll_3');
-let right_scroll_3 = document.getElementById('right_scroll_3');
-let pop_song_3 = document.getElementById('pop_song_3');
-
-left_scroll_3.addEventListener('click', ()=>{
-    pop_song_3.scrollLeft -= 330;
-    // Endless scroll - if at beginning, jump to end
-    if (pop_song_3.scrollLeft <= 0) {
-        pop_song_3.scrollLeft = pop_song_3.scrollWidth - pop_song_3.clientWidth;
-    }
-})
-right_scroll_3.addEventListener('click', ()=>{
-    pop_song_3.scrollLeft += 330;
-    // Endless scroll - if at end, jump to beginning
-    if (pop_song_3.scrollLeft >= pop_song_3.scrollWidth - pop_song_3.clientWidth) {
-        pop_song_3.scrollLeft = 0;
-    }
-})
-
-
-let left_scrolls = document.getElementById('left_scrolls');
-let right_scrolls = document.getElementById('right_scrolls');
-let item = document.getElementsByClassName('item')[0];
-
-if (left_scrolls && right_scrolls && item) {
-    left_scrolls.addEventListener('click', ()=>{
-        item.scrollLeft -= 330;
-    })
-    right_scrolls.addEventListener('click', ()=>{
-        item.scrollLeft += 330;
-    })
+// ── Popup ─────────────────────────────────────────────────────────
+async function openPopup(type) {
+  if (!currentSongSlug) {
+    lyricsEl.innerHTML = '<span style="opacity:.35;font-style:italic">Play a song first.</span>';
+    popupLabel.textContent = type === 'lyrics' ? 'Lyrics' : 'About This Song';
+    popup.classList.add('open');
+    return;
+  }
+  const path = type === 'lyrics'
+    ? `lyrics/${currentSongSlug}.txt`
+    : `Meanings/${currentSongSlug}.txt`;
+  popupLabel.textContent = type === 'lyrics' ? 'Lyrics' : 'About This Song';
+  lyricsEl.innerHTML = '<span style="opacity:.35;font-style:italic">Loading...</span>';
+  popup.classList.add('open');
+  const text = await loadText(path);
+  lyricsEl.innerHTML = text || (type === 'lyrics' ? 'Lyrics not available.' : 'Meaning not available.');
 }
 
-// Tab switching functionality
-document.getElementById('musicTab').addEventListener('click', function() {
-    // Show music content, hide about me
-    document.getElementById('musicContent').style.display = 'block';
-    document.getElementById('aboutMeContent').style.display = 'none';
+document.getElementById('lyricsButton').addEventListener('click',       () => openPopup('lyrics'));
+document.getElementById('songsButton').addEventListener('click',        () => openPopup('meaning'));
+document.getElementById('lyricsButtonMobile').addEventListener('click', () => openPopup('lyrics'));
+document.getElementById('songsButtonMobile').addEventListener('click',  () => openPopup('meaning'));
+document.getElementById('exitButton').addEventListener('click',  () => popup.classList.remove('open'));
+popup.addEventListener('click', e => { if (e.target === popup) popup.classList.remove('open'); });
 
-    // Update tab styling
-    this.style.color = '#AF5EFF';
-    this.style.borderBottom = '3px solid #AF5EFF';
-    document.getElementById('aboutTab').style.color = '';
-    document.getElementById('aboutTab').style.borderBottom = '';
+// ── Tabs ──────────────────────────────────────────────────────────
+document.getElementById('musicTab').addEventListener('click', function () {
+  document.getElementById('musicContent').style.display = '';
+  document.getElementById('aboutMeContent').style.display = 'none';
+  this.classList.add('active');
+  document.getElementById('aboutTab').classList.remove('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 
-document.getElementById('aboutTab').addEventListener('click', function() {
-    // Show about me content, hide music
-    document.getElementById('musicContent').style.display = 'none';
-    document.getElementById('aboutMeContent').style.display = 'block';
-
-    // Update tab styling
-    this.style.color = '#AF5EFF';
-    this.style.borderBottom = '3px solid #AF5EFF';
-    document.getElementById('musicTab').style.color = '';
-    document.getElementById('musicTab').style.borderBottom = '';
+document.getElementById('aboutTab').addEventListener('click', function () {
+  document.getElementById('musicContent').style.display = 'none';
+  document.getElementById('aboutMeContent').style.display = '';
+  this.classList.add('active');
+  document.getElementById('musicTab').classList.remove('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 
-// Hamburger Menu Toggle for Mobile
-const hamburger = document.getElementById('hamburger');
-const sideMenu = document.querySelector('.side_menu');
+// ════════════════════════════════════
+//  CANVAS + RAF ANIMATION
+// ════════════════════════════════════
 
-hamburger.addEventListener('click', function() {
-    hamburger.classList.toggle('active');
-    sideMenu.classList.toggle('active');
+const canvas = document.getElementById('bg');
+const ctx    = canvas.getContext('2d');
+
+let cw = 0, ch = 0;
+let scrollY_current = 0, scrollY_target = 0;
+let lastFrame = 0, timeAcc = 0;
+
+// Stars
+const stars = Array.from({ length: 180 }, () => {
+  const band = Math.random();
+  const near = band > 0.82;
+  const mid  = band > 0.5 && !near;
+  return {
+    x: Math.random(), y: Math.random(), px: 0, py: 0,
+    r: near ? 1.1 + Math.random() * 0.7 : mid ? 0.45 + Math.random() * 0.55 : 0.25 + Math.random() * 0.35,
+    b: near ? 0.6 + Math.random() * 0.35 : mid ? 0.3 + Math.random() * 0.4 : 0.12 + Math.random() * 0.25,
+    ts: 0.5 + Math.random() * 2.2,
+    to: Math.random() * Math.PI * 2,
+    d: near ? 0.09 + Math.random() * 0.05 : mid ? 0.04 + Math.random() * 0.03 : 0.012 + Math.random() * 0.015,
+  };
 });
 
-// Close sidebar when clicking outside on mobile
-document.addEventListener('click', function(event) {
-    const isClickInsideMenu = sideMenu.contains(event.target);
-    const isClickOnHamburger = hamburger.contains(event.target);
+// Embers (upward drifting particles)
+const embers = Array.from({ length: 18 }, () => spawnEmber());
 
-    if (!isClickInsideMenu && !isClickOnHamburger && sideMenu.classList.contains('active')) {
-        hamburger.classList.remove('active');
-        sideMenu.classList.remove('active');
-    }
-});
-
-// Close sidebar when clicking on a song in the menu (mobile)
-const menuSongItems = document.querySelectorAll('.side_menu .menu_song li');
-menuSongItems.forEach(item => {
-    item.addEventListener('click', function() {
-        if (window.innerWidth <= 768) {
-            hamburger.classList.remove('active');
-            sideMenu.classList.remove('active');
-        }
-    });
-});
-
-// Dynamically populate collection sections
-function populateCollections() {
-    // Alice In Love collection
-    const aliceInLoveContainer = document.getElementById('pop_song_1');
-    const aliceInLoveSongs = collections['alice-in-love'].songs;
-    const aliceInLovePoster = collections['alice-in-love'].poster;
-
-    aliceInLoveSongs.forEach((song, index) => {
-        const songItem = songs.find(s => s.slug === song.slug);
-        aliceInLoveContainer.innerHTML += `
-            <li class="songItem">
-                <div class="img_play">
-                    <img src="${aliceInLovePoster}" alt="alice">
-                    <i class="bi playListPlay bi-play-circle-fill" id="${songItem.id}"></i>
-                </div>
-                <h5>${song.title}
-                    <br>
-                    <div class="subtitle">${song.subtitle}</div>
-                </h5>
-            </li>
-        `;
-    });
-
-    // 3AM collection
-    const threAmContainer = document.getElementById('pop_song_2');
-    const threAmSongs = collections['3am'].songs;
-    const threAmPoster = collections['3am'].poster;
-
-    threAmSongs.forEach((song, index) => {
-        const songItem = songs.find(s => s.slug === song.slug);
-        threAmContainer.innerHTML += `
-            <li class="songItem">
-                <div class="img_play">
-                    <img src="${threAmPoster}" alt="3am">
-                    <i class="bi playListPlay bi-play-circle-fill" id="${songItem.id}"></i>
-                </div>
-                <h5>${song.title}
-                    <br>
-                    <div class="subtitle">${song.subtitle}</div>
-                </h5>
-            </li>
-        `;
-    });
-
-    // Antisocial Social Club collection
-    const antisocialContainer = document.getElementById('pop_song_3');
-    const antisocialSongs = collections['antisocial-social-club'].songs;
-    const antisocialPoster = collections['antisocial-social-club'].poster;
-
-    antisocialSongs.forEach((song, index) => {
-        const songItem = songs.find(s => s.slug === song.slug);
-        antisocialContainer.innerHTML += `
-            <li class="songItem">
-                <div class="img_play">
-                    <img src="${antisocialPoster}" alt="antisocial">
-                    <i class="bi playListPlay bi-play-circle-fill" id="${songItem.id}"></i>
-                </div>
-                <h5>${song.title}
-                    <br>
-                    <div class="subtitle">${song.subtitle}</div>
-                </h5>
-            </li>
-        `;
-    });
-
-    // Re-attach event listeners to the newly created play buttons
-    Array.from(document.getElementsByClassName('playListPlay')).forEach((element)=>{
-        element.addEventListener('click', (e)=>{
-            index = e.target.id;
-            makeAllPlays();
-            e.target.classList.remove('bi-play-circle-fill');
-            e.target.classList.add('bi-pause-circle-fill');
-
-            // Get the song info including audio file
-            let song_info = songs.filter((ele)=>{
-                return ele.id == index;
-            })
-
-            if (song_info.length > 0) {
-                let {songName, poster, audioFile, slug} = song_info[0];
-                currentSongSlug = slug; // Update current song slug for lyrics/meanings
-                music.src = `audio/${audioFile}`;
-                poster_master_play.src = poster;
-                title.innerHTML = songName;
-            }
-
-            music.play();
-            masterPlay.classList.remove('bi-play-fill');
-            masterPlay.classList.add('bi-pause-fill');
-            music.addEventListener('ended',()=>{
-                masterPlay.classList.add('bi-play-fill');
-                masterPlay.classList.remove('bi-pause-fill');
-            })
-            makeAllBackgrounds();
-            Array.from(document.getElementsByClassName('songItem'))[`${index-1}`].style.background = "rgb(105, 105, 170, .1)";
-        })
-    })
+function spawnEmber() {
+  return {
+    x: Math.random() * (cw || window.innerWidth),
+    y: (ch || window.innerHeight) + Math.random() * 60,
+    vy: -(0.25 + Math.random() * 0.6),
+    vx: (Math.random() - 0.5) * 0.18,
+    r:  0.7 + Math.random() * 1.1,
+    life: 1,
+    maxLife: 1,
+    speed: 0.8 + Math.random() * 0.4,
+  };
 }
 
-// Populate collections when page loads
-populateCollections();
+function resize() {
+  cw = canvas.width  = window.innerWidth;
+  ch = canvas.height = window.innerHeight;
+  stars.forEach(s => { s.px = s.x * cw; s.py = s.y * ch; });
+}
+
+window.addEventListener('resize', resize);
+resize();
+window.addEventListener('scroll', () => { scrollY_target = window.scrollY; }, { passive: true });
+
+// Album section data (filled in init)
+const albumSects = [];
+
+function getAlbumNebulaColor(albumIdx) {
+  if (albumIdx === 0) return [196, 120, 70];
+  if (albumIdx === 1) return [160, 28, 28];
+  return [48, 88, 210];
+}
+
+function drawBackground(time) {
+  ctx.clearRect(0, 0, cw, ch);
+
+  // Determine which album's nebula color to use based on visible sections
+  let r = 120, g = 80, b = 40, na = 0.07;
+  let dominated = false;
+  for (let i = 0; i < albumSects.length; i++) {
+    const sect = albumSects[i];
+    if (!sect.el) continue;
+    const rect = sect.el.getBoundingClientRect();
+    const vis = clamp01(1 - Math.abs(rect.top + rect.height / 2 - ch / 2) / (ch * 0.8));
+    if (vis > 0.05) {
+      const c = getAlbumNebulaColor(i);
+      r = r + (c[0] - r) * vis * 0.7;
+      g = g + (c[1] - g) * vis * 0.7;
+      b = b + (c[2] - b) * vis * 0.7;
+      na = 0.07 + vis * 0.04;
+      dominated = true;
+    }
+  }
+
+  // Nebula glow
+  const mx = cw * 0.45, my = ch * 0.45;
+  const grd = ctx.createRadialGradient(mx, my, 0, mx, my, cw * 0.7);
+  grd.addColorStop(0, `rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${na * 0.7})`);
+  grd.addColorStop(0.5, `rgba(10,6,2,${na * 0.3})`);
+  grd.addColorStop(1, 'transparent');
+  ctx.fillStyle = grd;
+  ctx.fillRect(0, 0, cw, ch);
+
+  // Stars
+  for (const s of stars) {
+    const alpha = s.b * (0.3 + 0.7 * (Math.sin(time * s.ts + s.to) * 0.5 + 0.5));
+    if (alpha < 0.03) continue;
+    let py = (s.py - scrollY_current * s.d) % ch;
+    if (py < 0) py += ch;
+    ctx.beginPath();
+    ctx.arc(s.px, py, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255,228,180,${alpha})`;
+    ctx.fill();
+  }
+
+  // Embers
+  for (const e of embers) {
+    const a = e.life * 0.55;
+    if (a < 0.02) continue;
+    ctx.beginPath();
+    ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(${Math.round(r)},${Math.round(g * 0.7)},${Math.round(b * 0.4)},${a})`;
+    ctx.fill();
+  }
+}
+
+function updateEmbers(dt) {
+  for (const e of embers) {
+    e.x   += e.vx * e.speed;
+    e.y   += e.vy * e.speed;
+    e.life -= dt * 0.12;
+    if (e.life <= 0 || e.y < -20) {
+      Object.assign(e, spawnEmber());
+      e.x = Math.random() * cw;
+    }
+  }
+}
+
+// ── Per-album horizontal scrub update ──────────────────────────────
+const CARD_W    = 140;
+const CARD_GAP  = 22;
+const CARD_STEP = CARD_W + CARD_GAP;
+
+let lastActiveIdx = [-1, -1, -1];
+
+function renderChapter(album, index) {
+  const intro = document.getElementById(`chapterIntro${index}`);
+  const exit = document.getElementById(`chapterExit${index}`);
+  if (intro) {
+    intro.innerHTML = `
+      <span class="chapter-intro-index">chapter ${album.act} &nbsp;/&nbsp; ${album.name}</span>
+      <h2>${album.chapterTitle}</h2>
+      <p>${album.premise}</p>
+      <span class="chapter-setting">${album.setting}</span>
+    `;
+  }
+  if (exit) exit.textContent = album.closing;
+}
+
+function updateAlbum(i, rect) {
+  const sect = albumSects[i];
+  if (!sect || !sect.el) return;
+
+  const scrollRange = sect.el.offsetHeight - ch;
+  if (scrollRange <= 0) return;
+
+  const scrolled    = -rect.top;
+  const tAlbum      = clamp01(scrolled / scrollRange);
+  const nSongs      = sect.songs.length;
+  const activeFloat = tAlbum * (nSongs - 1);
+  const activeIdx   = Math.round(activeFloat);
+  const mobile      = cw < 600;
+  const cardW       = mobile ? 130 : CARD_W;
+  const step        = cardW + CARD_GAP;
+
+  // The chapter card opens the act; the closing note appears as the listener leaves it.
+  const chapterIntro = document.getElementById(`chapterIntro${i}`);
+  if (chapterIntro) {
+    const introOpacity = clamp01(1 - tAlbum / 0.2);
+    chapterIntro.style.opacity = introOpacity;
+    chapterIntro.style.transform = `translateY(${18 * (1 - introOpacity)}px)`;
+  }
+  const chapterExit = document.getElementById(`chapterExit${i}`);
+  if (chapterExit) {
+    const exitOpacity = clamp01((tAlbum - 0.78) / 0.18);
+    chapterExit.style.opacity = exitOpacity;
+    chapterExit.style.transform = `translateY(${16 * (1 - exitOpacity)}px)`;
+  }
+
+  // Strip progress
+  const spFill = document.getElementById(`spFill${i}`);
+  if (spFill) spFill.style.setProperty('--progress', (tAlbum * 100) + '%');
+  const spLabel = document.getElementById(`spLabel${i}`);
+  if (spLabel) spLabel.textContent =
+    `${String(activeIdx + 1).padStart(2,'0')} / ${String(nSongs).padStart(2,'0')}`;
+
+  // Horizontal scrub — center active card in viewport
+  const strip = document.getElementById(`strip${i}`);
+  if (strip) {
+    const centerX = cw / 2 - cardW / 2;
+    const trackX  = centerX - activeFloat * step;
+    strip.style.transform = `translateX(${trackX}px)`;
+
+    strip.querySelectorAll('.st-card').forEach((card, ci) => {
+      const offset  = ci - activeFloat;
+      const absOff  = Math.abs(offset);
+      const liftY   = Math.min(absOff * 14, 32);
+      const scale   = Math.max(0.8, 1 - absOff * 0.065);
+      const opacity = Math.max(0.2, 1 - absOff * 0.28);
+      card.style.transform = `translateY(${liftY}px) scale(${scale})`;
+      card.style.opacity   = opacity;
+      const isActive = ci === activeIdx;
+      if (card.classList.contains('active') !== isActive)
+        card.classList.toggle('active', isActive);
+    });
+  }
+
+  // Lyric ghost — fade out/swap/fade in when song changes
+  if (activeIdx !== lastActiveIdx[i]) {
+    lastActiveIdx[i] = activeIdx;
+    const slug    = sect.songs[activeIdx]?.slug;
+    const ghostEl = document.getElementById(`lyricGhost${i}`);
+    if (ghostEl && slug) {
+      let textEl = ghostEl.querySelector('.lyric-ghost-text');
+      if (!textEl) {
+        textEl = document.createElement('div');
+        textEl.className = 'lyric-ghost-text';
+        ghostEl.appendChild(textEl);
+      }
+      textEl.style.transition = 'opacity 0.25s ease';
+      textEl.style.opacity = '0';
+      setTimeout(() => {
+        textEl.textContent = OPENING_LINES[slug] || '';
+        textEl.style.transition = 'opacity 0.9s ease';
+        textEl.style.opacity = '0.065';
+      }, 280);
+    }
+  }
+
+  // Cover + vinyl: gentle float + parallax
+  const coverSide = document.getElementById(`coverCard${i}`);
+  if (coverSide) {
+    const floatY    = Math.sin(timeAcc * 0.38 + i * 1.1) * 7;
+    const parallaxY = (tAlbum - 0.5) * -28;
+    coverSide.style.transform = `translateY(calc(-50% + ${parallaxY + floatY}px))`;
+  }
+
+  if (i === 0 || i === 2) return; // no artBg img for albums with video backgrounds
+
+  // Album 1: photo background — slow Ken Burns pan
+  const artBg = document.getElementById(`artBg${i}`);
+  if (artBg) {
+    const img = artBg.querySelector('img');
+    if (img) {
+      const panY = (tAlbum - 0.5) * -35;
+      const zoom = 1.1 + tAlbum * 0.04;
+      img.style.transform = `scale(${zoom}) translateY(${panY}px)`;
+    }
+  }
+}
+
+// ── Main RAF loop ─────────────────────────────────────────────────
+function animate(now) {
+  if (!lastFrame) lastFrame = now;
+  const dt = Math.min((now - lastFrame) / 1000, 0.05);
+  lastFrame = now;
+  timeAcc  += dt;
+
+  // Smooth scroll
+  scrollY_current += (scrollY_target - scrollY_current) * 0.12;
+
+  // Canvas
+  drawBackground(timeAcc);
+  updateEmbers(dt);
+
+  // Albums
+  for (let i = 0; i < albumSects.length; i++) {
+    const el = albumSects[i].el;
+    if (!el) continue;
+    const rect = el.getBoundingClientRect();
+    const inView = rect.bottom > 0 && rect.top < ch;
+    if (inView) updateAlbum(i, rect);
+  }
+
+  requestAnimationFrame(animate);
+}
+
+// ── Hero lyric rain ───────────────────────────────────────────────
+function initHeroRain() {
+  const rainEl = document.getElementById('heroRain');
+  if (!rainEl) return;
+
+  const words = [];
+  const NUM = 12;
+
+  for (let i = 0; i < NUM; i++) {
+    const el = document.createElement('div');
+    el.className = 'rain-word';
+    el.textContent = HERO_RAIN_WORDS[Math.floor(Math.random() * HERO_RAIN_WORDS.length)];
+    const size = 10 + Math.random() * 10;
+    el.style.cssText = `
+      left: ${5 + Math.random() * 88}%;
+      bottom: ${-20 + Math.random() * 110}%;
+      font-size: ${size}px;
+      opacity: ${0.02 + Math.random() * 0.07};
+      animation: rainRise ${8 + Math.random() * 10}s ${Math.random() * 6}s linear infinite;
+    `;
+    rainEl.appendChild(el);
+    words.push(el);
+  }
+
+  const style = document.createElement('style');
+  style.textContent = `
+    @keyframes rainRise {
+      from { transform: translateY(0); opacity: 0; }
+      10%  { opacity: var(--op, 0.05); }
+      90%  { opacity: var(--op, 0.05); }
+      to   { transform: translateY(-120vh); opacity: 0; }
+    }
+  `;
+  document.head.appendChild(style);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────
+function init() {
+  let songId = 1;
+  for (const album of MUSIC_DATA.albums) {
+    for (const song of album.songs) {
+      songs.push({
+        id:        songId++,
+        slug:      song.slug,
+        title:     song.title,
+        subtitle:  song.subtitle,
+        poster:    album.poster,
+        audioFile: song.audioFile,
+        albumId:   album.id,
+      });
+    }
+  }
+
+  // Build album sections + horizontal card strips
+  MUSIC_DATA.albums.forEach((album, i) => {
+    const sectEl = document.getElementById(`albumSect${i}`);
+    if (!sectEl) return;
+
+    const nSongs = album.songs.length;
+    sectEl.style.height = (nSongs * 50 + 140) + 'vh';
+
+    const stripEl = document.getElementById(`strip${i}`);
+    if (!stripEl) return;
+
+    const albumColor = sectEl.style.getPropertyValue('--album-color') ||
+      (i === 0 ? '#c4907a' : i === 1 ? '#b83535' : '#4878d4');
+
+    renderChapter(album, i);
+
+    const albumSongs = [];
+
+    album.songs.forEach((song, si) => {
+      const entry = songs.find(s => s.slug === song.slug);
+      if (!entry) return;
+
+      albumSongs.push({ slug: song.slug, entry });
+
+      const card = document.createElement('div');
+      card.className = 'st-card';
+      card.dataset.slug = song.slug;
+      card.setAttribute('role', 'button');
+      card.setAttribute('tabindex', '0');
+      card.setAttribute('aria-label', `Play ${song.title}`);
+      card.style.setProperty('--album-color', albumColor);
+
+      const numStr = String(si + 1).padStart(2, '0');
+
+      card.innerHTML = `
+        <div class="stc-frame">
+          <img src="${album.poster}" alt="${song.title}" loading="lazy">
+          <div class="stc-overlay">
+            <button class="stc-play-btn" aria-label="Play ${song.title}"><i class="bi bi-play-fill" aria-hidden="true"></i></button>
+          </div>
+          <div class="stc-num">${numStr}</div>
+        </div>
+        <div class="stc-title">${song.title}</div>
+        <div class="stc-lyric">${OPENING_LINES[song.slug] || ''}</div>
+      `;
+
+      card.querySelector('.stc-play-btn').addEventListener('click', e => {
+        e.stopPropagation();
+        const isThis = currentSongSlug === song.slug;
+        if (isThis && !music.paused) {
+          music.pause();
+          masterPlay.innerHTML = '<i class="bi bi-play-fill"></i>';
+        } else {
+          index = entry.id;
+          playSong(entry);
+        }
+        syncPlayStates();
+      });
+
+      card.addEventListener('click', () => {
+        index = entry.id;
+        playSong(entry);
+      });
+
+      card.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          index = entry.id;
+          playSong(entry);
+        }
+      });
+
+      stripEl.appendChild(card);
+    });
+
+    albumSects.push({ el: sectEl, songs: albumSongs });
+  });
+
+  initHeroRain();
+  requestAnimationFrame(animate);
+}
+
+init();

@@ -1,261 +1,245 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/png" href="Logo.png">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.4.0/css/font-awesome.min.css">
-    <link rel="stylesheet" href="style.css">
-    <title>Lyrical - [Shirly]</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="Logo.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.4.0/css/font-awesome.min.css">
+  <link rel="stylesheet" href="style.css">
+  <title>Lyrical — Shirly</title>
 </head>
-
 <body>
-<header>
 
-    <!--HAMBURGER MENU-->
-    <button class="hamburger" id="hamburger">
-        <span></span>
-        <span></span>
-        <span></span>
-    </button>
+<canvas id="bg"></canvas>
 
-    <!--POP-UP BUTTON!!!-->
-    <div id="popup" style="display: none; position: fixed; width: 100%; height: 100%; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0,0,0,0.8); z-index: 2; cursor: pointer;">
-        <div style="margin-left:25%; margin-top: 50px; background-color: DarkPurple; color: white; border-radius: 10px; width: 50%; max-height: 80vh; padding: 20px; position: relative; border: 2px solid #AF5EFF; overflow-y: auto;">
-            <!-- Exit button -->
-            <button id="exitButton" style="position: absolute; right: 10px; top: 15px; background: none; border: none; font-size: 28px; color: white; cursor: pointer; font-weight: bold;">×</button>
-            <div id="lyricsContainer" style="text-align: center; padding-top: 30px;"></div>
-        </div>
+<!-- POPUP -->
+<div class="popup-overlay" id="popup">
+  <div class="popup-panel">
+    <div class="popup-head">
+      <span class="popup-label" id="popupLabel">Lyrics</span>
+      <button class="popup-close" id="exitButton">×</button>
     </div>
-    
-    
+    <div class="popup-body" id="lyricsContainer"></div>
+  </div>
+</div>
 
- 
-    <div class = "side_menu">
-        <h1 style = "color: white; padding-bottom:20px">SHIRLY</h1>
-        
-        <div class = "side_nav">
-            <h4 class="active"><span></span><i class="bi-music-note-beamed"></i> Playlist</h4>
-            <h4 id = "lyricsButton"><span></span><i class="bi-pencil-fill"></i> Lyrics</h4>
-            <h4 id = "songsButton"><span></span><i style = "margin-right:15px" class="bi-lightbulb-fill"></i> About this song</h4>
-        </div>
-        <div class = "menu_song" style = "margin-top:30px">
-            <h3 style = "margin-bottom:20px; text-align: center; text-decoration: underline;"> Most Played Songs:</h3>
+<!-- FLOATING NAV -->
+<nav class="float-nav" id="floatNav" aria-label="Primary navigation">
+  <a href="https://shirleyproject.com/" class="fnav-back">← back</a>
+  <div class="fnav-tabs">
+    <button class="fnav-tab active" id="musicTab">Music</button>
+    <button class="fnav-tab" id="aboutTab">About</button>
+  </div>
+  <div class="fnav-right">
+      <button class="fnav-icon" id="lyricsButton" aria-label="Open lyrics"><i class="bi bi-pencil-fill" aria-hidden="true"></i></button>
+      <button class="fnav-icon" id="songsButton" aria-label="Open song meaning"><i class="bi bi-lightbulb-fill" aria-hidden="true"></i></button>
+  </div>
+</nav>
 
-            <li class="songItem">
-                <span>01</span>
-                <img src="img/AntiSocialClub.jpg">
-                <h5>
-                    Come on
-                    <div class="subtitle">Antisocial Social Club ft. Torin!</div>
-                </h5>
-                    <i class="bi playListPlay bi-play-circle-fill" id="20"></i>
-            </li>
-
-            <li class="songItem">
-                <span>02</span>
-                <img src="img/AntiSocialClub.jpg">
-                <h5>
-                    Volcano
-                    <div class="subtitle">Antisocial Social Club</div>
-                </h5>
-                    <i class="bi playListPlay bi-play-circle-fill" id="21"></i>
-            </li>
-            <li class="songItem">
-                <span>03</span>
-                <img src="img/Alice in Love.jpg">
-                <h5>
-                    cherry blossom
-                    <div class="subtitle">alice in love</div>
-                </h5>
-                    <i class="bi playListPlay bi-play-circle-fill" id="4"></i>
-            </li>
-            <li class="songItem">
-                <span>04</span>
-                <img src="img/AntiSocialClub.jpg">
-                <h5>
-                    Sunbeam
-                    <div class="subtitle">Antisocial Social Club</div>
-                </h5>
-                    <i class="bi playListPlay bi-play-circle-fill" id="25"></i>
-            </li>
-            <li class="songItem">
-                <span>05</span>
-                <img src="img/3Am.jpg">
-                <h5>
-                    OZONE
-                    <div class="subtitle">3AM [Chase Atlantic]</div>
-                </h5>
-                    <i class="bi playListPlay bi-play-circle-fill" id="17"></i>
-            </li>
-            <li class="songItem">
-                <span>06</span>
-                <img src="img/3Am.jpg">
-                <h5>
-                    HANDS LOW
-                    <div class="subtitle">3AM</div>
-                </h5>
-                    <i class="bi playListPlay bi-play-circle-fill" id="14"></i>
-            </li>
-            <li class="songItem">
-                <span>07</span>
-                <img src="img/Alice in Love.jpg">
-                <h5>
-                    honey boy
-                    <div class="subtitle">alice in love</div>
-                </h5>
-                    <i class="bi playListPlay bi-play-circle-fill" id="10"></i>
-            </li>
-            <li class="songItem">
-                <span>08</span>
-                <img src="img/Alice in Love.jpg">
-                <h5>
-                    blade runner
-                    <div class="subtitle">alice in love</div>
-                </h5>
-                    <i class="bi playListPlay bi-play-circle-fill" id="5"></i>
-            </li>
-
-
-        </div>
+<!-- HERO -->
+<section class="sect-hero" id="hero">
+  <div class="hero-rain" id="heroRain"></div>
+  <div class="hero-inner">
+    <div class="hero-eyebrow">S H I R L Y</div>
+    <h1 class="hero-title">poems to songs,<br><em>songs to story</em></h1>
+    <p class="hero-meta">three chapters &nbsp;·&nbsp; twenty-eight songs</p>
+    <div class="hero-cta">
+      <button class="btn-play-hero" id="playy"><i class="bi bi-play-fill"></i> Play all</button>
+      <a href="https://soundcloud.com/imshirly" target="_blank" rel="noopener" class="hero-sc"><i class="fa fa-soundcloud"></i> SoundCloud</a>
     </div>
-        <div style = "padding-right:0px"class = "main_content">
-            <div class = "banner" style =  "background: url('bg.png');margin-top:30px">
-                <nav style = "margin-top:-20px">
-                    <ul>
-                        <li><a href="https://shirleyproject.com/">BACK</a></li>
-                        <li> <a id="musicTab" style = " color: #AF5EFF; border-bottom: 3px solid #AF5EFF">MUSIC</a></li>
-                        <li><a id="aboutTab">ABOUT ME</a></li>
-                    </ul>
-                    </nav>
-                    <div class = "artistprofile" style = "padding:30px;">
-                        <h1> SHIRLY</h1>
-                        <p>poems to songs, songs to story</p>
-                    </div>
+  </div>
+  <div class="hero-note" aria-hidden="true">
+    <span>an artist archive</span>
+    <span>volume 01&nbsp; / &nbsp;2024—25</span>
+  </div>
+  <div class="hero-index" aria-hidden="true">
+    <span>01</span><i></i><span>03</span>
+  </div>
+  <div class="hero-scroll-cue">
+    <span>scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
 
-                <div class="buttons">
-                    <button><i style = "font-size: 25px" id="playy">PLAY</i></button>
-                    <button> <i class = "fa fa-spotify"></i></button>
-                    <button onclick="window.open('https://soundcloud.com/imshirly', '_blank')"> <i class = "fa fa-soundcloud"></i></button>
-                </div>
-            </div>
+<!-- ABOUT -->
+<div id="aboutMeContent" style="display:none">
+  <section class="sect-about">
+    <div class="about-inner">
+      <h2>About Shirly</h2>
+      <p>I've been writing poems since I was 8. Some about human connection but mostly I write about a life I never lived out. Emotions I never felt. Things I've never got to experience. I like to think that I've lived out heartbreak, hardship, euphoric happiness through my songwriting and I hope my listeners do too.</p>
+      <p>I've approached songwriting the same way a screenwriter writes movies — there's characters in my head, a scene, a dialog, a story. Each song is like a three-minute movie where you become the main character.</p>
+      <p>Whether it's sitting in an electric chair in "Last Words," feeling numb at 3AM in "Ozone," or dancing one last time in "Come On" — I want you to step into these moments and feel them as if they were yours.</p>
+    </div>
+  </section>
+</div>
 
-            <!-- About Me Section (Hidden by default) -->
-            <div id="aboutMeContent" style="display: none; margin-top: 20px;">
-                <div style="padding: 20px; color: white;">
-                    <h2 style="color: #AF5EFF; margin-bottom: 20px;">About Shirly</h2>
-                    <p style="font-size: 16px; line-height: 1.8; color: #a4a8b4; margin-bottom: 20px;">
-                        I've been writing poems since I was 8. Some about human connection but mostly I write about
-                        a life I never lived out. Emotions I never felt. Things I've never got to experience.
-                        I like to think that I've lived out heartbreak, hardship, euphoric happiness through my
-                        songwriting and I hope my listeners do too.
-                    </p>
-                    <p style="font-size: 16px; line-height: 1.8; color: #a4a8b4; margin-bottom: 20px;">
-                        I've approached songwriting the same way a screenwriter writes movies—there's characters
-                        in my head, a scene, a dialog, a story. I can't convey too much storytelling in my songs,
-                        but I try to paint enough of a picture that you can fill in the gaps yourself. Each song
-                        is like a three-minute movie where you become the main character.
-                    </p>
-                    <p style="font-size: 16px; line-height: 1.8; color: #a4a8b4; margin-bottom: 20px;">
-                        Whether it's sitting in an electric chair in "Last Words," feeling numb at 3AM in "Ozone,"
-                        or dancing one last time in "Come On"—I want you to step into these moments and feel them
-                        as if they were yours. That's the magic of music: it lets us live a thousand lives we'll
-                        never actually live.
-                    </p>
-                </div>
-            </div>
+<!-- MUSIC -->
+<div id="musicContent">
 
-            <!-- Music Section (Visible by default) -->
-            <div id="musicContent">
-            <div class="popular_song">
-                <!-- Alice In Love Collection -->
-                <div class="h4">
-                    <h4 style = "font-size: 20px">A romantic but she gave it up... this is <i>Alice In Love</i></h4>
-                    <div class="btn_s">
-                        <i id="left_scroll_1" class="bi bi-arrow-left-short scroll-arrow" style = "font-size:30px"></i>
-                        <i id="right_scroll_1" class="bi bi-arrow-right-short scroll-arrow" style = "font-size:30px"></i>
-                    </div>
-                </div>
-                <div class="pop_song" id="pop_song_1">
-                    <!-- Songs will be populated by JavaScript -->
-                </div>
-
-                <!-- 3AM Collection -->
-                <div class="h4">
-                    <h4 style = "font-size: 20px; margin-top:25px"> Whatever you do, don't leave me alone... this is <i>3AM</i></h4>
-                    <div class="btn_s">
-                        <i id="left_scroll_2" class="bi bi-arrow-left-short scroll-arrow" style = "font-size:30px"></i>
-                        <i id="right_scroll_2" class="bi bi-arrow-right-short scroll-arrow" style = "font-size:30px"></i>
-                    </div>
-                </div>
-                <div class="pop_song" id="pop_song_2">
-                    <!-- Songs will be populated by JavaScript -->
-                </div>
-
-                <!-- Antisocial Social Club Collection -->
-                <div class="h4">
-                    <h4 style = "font-size: 20px; margin-top:25px"> Cool as misfits... this is <i>ANTISOCIAL SOCIAL CLUB</i></h4>
-                    <div class="btn_s">
-                        <i id="left_scroll_3" class="bi bi-arrow-left-short scroll-arrow" style = "font-size:30px"></i>
-                        <i id="right_scroll_3" class="bi bi-arrow-right-short scroll-arrow" style = "font-size:30px"></i>
-                    </div>
-                </div>
-                <div class="pop_song" id="pop_song_3">
-                    <!-- Songs will be populated by JavaScript -->
-                                        </div>
-                <!-- <h4> Albums and EP </h4>
-                <div class = "albumcontainer">
-                    <div class = "albums">
-                       <a class = "albumlinks"><img class = "img2"src="img/1.jpg" alt="alan"></a>
-                        <img class = "img2" src="img/1.jpg" alt="alan">
-                        <img class = "img2" src="img/1.jpg" alt="alan">
-                        <img class = "img2" src="img/1.jpg" alt="alan">
-                    </div>
-                <h4> Song Customizer</h4> -->
-
-            </div>
-            </div>
-
-        <div class="master_play">
-            <img src="img/1.jpg" alt="Alan" id="poster_master_play">
-            <h5 id="title">Come on...<br>
-                <div class="subtitle">Come on...</div>
-            </h5>
-            <div class="icon">
-                <i class="bi bi-skip-start-fill" id="back"></i>
-                <i class="bi bi-play-fill" id="masterPlay"></i>
-                <i class="bi bi-skip-end-fill" id="next"></i>
-            </div>
-            <span id="currentStart">0:00</span>
-            <div class="bar">
-                <input type="range" id="seek" min="0" value="0" max="100">
-                <div class="bar2" id="bar2"></div>
-                <div class="dot"></div>
-            </div>
-            <span id="currentEnd">0:00</span>
-
-            <div class="vol">
-                <i class="bi bi-volume-down-fill" id="vol_icon"></i>
-                <input type="range" id="vol" min="0" value="30" max="100">
-                <div class="vol_bar"></div>
-                <div class="dot" id="vol_dot"></div>
-            </div>
-
-            <!-- Mobile-only buttons for Lyrics and About -->
-            <div class="mobile-player-buttons">
-                <button class="mobile-lyrics-btn" id="lyricsButtonMobile">Lyrics</button>
-                <button class="mobile-about-btn" id="songsButtonMobile">Meanings</button>
-            </div>
+  <!-- Album 0: Alice in Love — scroll-scrubbed video background -->
+  <section class="album-scroll" id="albumSect0" data-album="0" style="--album-color:#c4907a;--album-rgb:196,120,80;">
+    <div class="album-stage">
+      <!-- Video scrub — currentTime driven by scroll, never plays on its own -->
+      <video id="aliceVideo" class="album-video-bg" muted playsinline autoplay loop disablepictureinpicture>
+        <source src="%20visuals/alice.mp4" type="video/mp4">
+      </video>
+      <div class="lyric-ghost" id="lyricGhost0"></div>
+      <div class="stage-top">
+        <div class="chapter-marker">
+          <span class="cm-num">01</span>
+          <span class="cm-divider">/</span>
+          <span class="cm-name">alice in love</span>
         </div>
+        <div class="cm-tagline">A romantic but she gave it up. This is what love feels like before it turns cold.</div>
+      </div>
+      <div class="chapter-intro" id="chapterIntro0"></div>
+      <div class="chapter-exit" id="chapterExit0"></div>
+      <div class="album-cover-side" id="coverCard0">
+        <div class="vinyl-wrap" id="vinyl0">
+          <div class="vinyl-disc">
+            <div class="vinyl-label"><img src="img/alice.png" alt=""></div>
+            <div class="vinyl-hole"></div>
+          </div>
+        </div>
+        <div class="cover-art">
+          <img src="img/alice.png" alt="alice in love">
+          <div class="cover-glow" style="--glow:196,120,80"></div>
+        </div>
+      </div>
+      <div class="song-strip-wrap">
+        <div class="song-strip" id="strip0"></div>
+      </div>
+      <div class="strip-progress">
+        <div class="sp-fill" id="spFill0"></div>
+        <span class="sp-label" id="spLabel0">01 / 10</span>
+      </div>
+    </div>
+  </section>
 
-            </div>
-        
+  <!-- Album 1: 3AM -->
+  <section class="album-scroll" id="albumSect1" data-album="1" style="--album-color:#b83535;--album-rgb:184,40,40;">
+    <div class="album-art-bg" id="artBg1"><img src="img/3Am.jpg" alt=""></div>
+    <div class="album-color-wash" style="background:radial-gradient(ellipse at 70% 50%, rgba(184,40,40,0.35) 0%, transparent 58%), linear-gradient(to bottom, rgba(120,10,10,0.18) 0%, transparent 50%)"></div>
+    <div class="album-vignette"></div>
+    <div class="album-stage">
+      <div class="lyric-ghost" id="lyricGhost1"></div>
+      <div class="stage-top">
+        <div class="chapter-marker">
+          <span class="cm-num">02</span>
+          <span class="cm-divider">/</span>
+          <span class="cm-name">3AM</span>
+        </div>
+        <div class="cm-tagline">Whatever you do, don't leave me alone. The city is red and no one is coming home.</div>
+      </div>
+      <div class="chapter-intro" id="chapterIntro1"></div>
+      <div class="chapter-exit" id="chapterExit1"></div>
+      <div class="album-cover-side" id="coverCard1">
+        <div class="vinyl-wrap" id="vinyl1">
+          <div class="vinyl-disc">
+            <div class="vinyl-label"><img src="img/3am.png" alt=""></div>
+            <div class="vinyl-hole"></div>
+          </div>
+        </div>
+        <div class="cover-art">
+          <img src="img/3am.png" alt="3AM">
+          <div class="cover-glow" style="--glow:184,40,40"></div>
+        </div>
+      </div>
+      <div class="song-strip-wrap">
+        <div class="song-strip" id="strip1"></div>
+      </div>
+      <div class="strip-progress">
+        <div class="sp-fill" id="spFill1"></div>
+        <span class="sp-label" id="spLabel1">01 / 09</span>
+      </div>
+    </div>
+  </section>
 
-    
-</header>
-    <script src="app.js"></script>
+  <!-- Album 2: Antisocial Social Club -->
+  <section class="album-scroll" id="albumSect2" data-album="2" style="--album-color:#4878d4;--album-rgb:72,120,212;">
+    <div class="album-stage">
+      <video id="antisocialVideo" class="album-video-bg" muted playsinline autoplay loop disablepictureinpicture>
+        <source src="%20visuals/antisocial.mp4" type="video/mp4">
+      </video>
+      <div class="video-color-wash" style="background:radial-gradient(ellipse at 70% 50%, rgba(72,120,212,0.22) 0%, transparent 62%), linear-gradient(135deg, rgba(30,60,180,0.12) 0%, transparent 55%)"></div>
+      <div class="album-vignette"></div>
+      <div class="lyric-ghost" id="lyricGhost2"></div>
+      <div class="stage-top">
+        <div class="chapter-marker">
+          <span class="cm-num">03</span>
+          <span class="cm-divider">/</span>
+          <span class="cm-name">antisocial social club</span>
+        </div>
+        <div class="cm-tagline">Cool as misfits, alone in the crowd. We don't belong anywhere, and we know it.</div>
+      </div>
+      <div class="chapter-intro" id="chapterIntro2"></div>
+      <div class="chapter-exit" id="chapterExit2"></div>
+      <div class="album-cover-side" id="coverCard2">
+        <div class="vinyl-wrap" id="vinyl2">
+          <div class="vinyl-disc">
+            <div class="vinyl-label"><img src="img/antisocial.png" alt=""></div>
+            <div class="vinyl-hole"></div>
+          </div>
+        </div>
+        <div class="cover-art">
+          <img src="img/antisocial.png" alt="Antisocial Social Club">
+          <div class="cover-glow" style="--glow:72,120,212"></div>
+        </div>
+      </div>
+      <div class="song-strip-wrap">
+        <div class="song-strip" id="strip2"></div>
+      </div>
+      <div class="strip-progress">
+        <div class="sp-fill" id="spFill2"></div>
+        <span class="sp-label" id="spLabel2">01 / 09</span>
+      </div>
+    </div>
+  </section>
+
+</div><!-- #musicContent -->
+
+<!-- PLAYER BAR -->
+<div class="player-bar">
+  <div class="now-playing">
+    <img src="img/alice.png" id="poster_master_play" alt="">
+    <div class="now-playing-info">
+      <div class="now-song" id="title">—</div>
+      <div class="now-sub" id="titleSub">select a song</div>
+    </div>
+  </div>
+  <div class="player-center">
+    <div class="ctrl-row">
+      <button class="ctrl" id="back" aria-label="Previous song"><i class="bi bi-skip-start-fill" aria-hidden="true"></i></button>
+      <button class="ctrl-main" id="masterPlay" aria-label="Play"><i class="bi bi-play-fill" aria-hidden="true"></i></button>
+      <button class="ctrl" id="next" aria-label="Next song"><i class="bi bi-skip-end-fill" aria-hidden="true"></i></button>
+    </div>
+    <div class="progress-row">
+      <span class="time" id="currentStart">0:00</span>
+      <div class="prog-track">
+        <div class="prog-fill" id="bar2"></div>
+        <input type="range" class="prog-seek" id="seek" min="0" value="0" max="100">
+        <div class="prog-dot" id="progDot"></div>
+      </div>
+      <span class="time" id="currentEnd">0:00</span>
+    </div>
+  </div>
+  <div class="player-right">
+    <div class="extra-btns">
+      <button class="mini-btn" id="lyricsButtonMobile">Lyrics</button>
+      <button class="mini-btn" id="songsButtonMobile">Meaning</button>
+    </div>
+    <div class="vol-group">
+      <i class="bi bi-volume-down-fill" id="vol_icon"></i>
+      <div class="vol-track">
+        <div class="vol-fill" id="vol_bar"></div>
+        <input type="range" class="vol-seek" id="vol" min="0" value="100" max="100">
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
 </body>
-
 </html>
