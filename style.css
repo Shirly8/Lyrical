@@ -1298,8 +1298,8 @@ body::before {
   text-transform: uppercase;
 }
 
-.cm-name { color: rgba(237,224,196,0.62); }
-.cm-tagline { color: rgba(237,224,196,0.46); }
+.cm-name { color: rgba(237,224,196,0.76); }
+.cm-tagline { color: rgba(237,224,196,0.58); }
 
 .lyric-ghost-text {
   opacity: 0.09;
@@ -1330,6 +1330,8 @@ body::before {
   letter-spacing: 0.01em;
 }
 
+.stc-title { color: rgba(237,224,196,0.78); }
+
 .stc-lyric {
   display: block;
 }
@@ -1338,12 +1340,17 @@ body::before {
   bottom: 92px;
 }
 
+.sp-label { color: rgba(168,148,110,0.7); }
+
 .player-bar {
   height: 82px;
   background: rgba(9,6,3,0.91);
   border-top-color: rgba(237,224,196,0.14);
   box-shadow: 0 -14px 40px rgba(0,0,0,0.16);
 }
+
+.now-sub,
+.time { color: rgba(168,148,110,0.62); }
 
 .player-bar::before {
   background: linear-gradient(90deg, transparent, var(--c1), transparent);
@@ -1389,8 +1396,15 @@ body::before {
   .hero-cta { margin-left: 0; }
   .hero-meta { line-height: 1.8; }
   .hero-note { right: 18px; bottom: 112px; }
+  .hero-note { display: none; }
+  .hero-meta { font-size: 9px; letter-spacing: 0.12em; }
   .stage-top { padding-top: 34px; }
   .album-stage::before { display: none; }
+  .lyric-ghost { display: none; }
+  .chapter-setting { display: none; }
+  .chapter-intro-index { font-size: 9px; }
+  .chapter-intro p { max-width: 330px; line-height: 1.28; }
+  .chapter-exit { max-width: 330px; }
   .chapter-intro,
   .chapter-exit { left: 24px; width: calc(100% - 48px); }
   .chapter-intro { top: 23%; }
@@ -1408,6 +1422,21 @@ body::before {
   .ctrl-main { width: 31px; height: 31px; }
   .progress-row { gap: 6px; }
   .time { font-size: 7px; }
+  .stc-title { font-size: 15px; }
+  .stc-lyric { font-size: 12px; }
+  .stc-play-btn { width: 44px; height: 44px; }
+}
+
+@media (max-width: 380px) {
+  .float-nav { padding-left: 14px; padding-right: 14px; }
+  .fnav-tabs { gap: 18px; }
+  .fnav-back { max-width: 48px; overflow: hidden; white-space: nowrap; }
+  .hero-title { font-size: 41px; }
+  .hero-meta { font-size: 8px; }
+  .chapter-intro p { font-size: 18px; }
+  .chapter-exit { font-size: 20px; }
+  .now-playing { min-width: 82px; max-width: 104px; }
+  .now-song { max-width: 68px; font-size: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
