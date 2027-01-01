@@ -1069,6 +1069,80 @@ img {
 .vol-fill { height: 100%; width: 100%; background: var(--accent); pointer-events: none; }
 .vol-input { position: absolute; inset: -7px 0; width: 100%; opacity: 0; cursor: pointer; }
 
+/* -------------------------------------------------------------------------
+  ABOUT VIEW
+  ------------------------------------------------------------------------- */
+.about-view {
+ min-height: 100vh;
+ display: flex;
+ align-items: center;
+ padding: 130px clamp(24px, 9vw, 144px) calc(var(--player-h) + 80px);
+ background:
+   radial-gradient(circle at 72% 34%, rgba(70, 115, 255, 0.1), transparent 28rem),
+   var(--bg);
+}
+
+.about-inner {
+ width: min(100%, 820px);
+ margin: 0 auto;
+}
+
+.about-eyebrow {
+ margin-bottom: 22px;
+ color: var(--c0);
+ font-family: var(--font-mono);
+ font-size: 13px;
+ letter-spacing: 0.18em;
+ text-transform: uppercase;
+}
+
+.about-inner h2 {
+ max-width: 780px;
+ margin-bottom: 42px;
+ color: var(--paper);
+ font-family: var(--font-display);
+ font-size: clamp(54px, 8vw, 112px);
+ font-weight: 700;
+ letter-spacing: -0.025em;
+ line-height: 0.9;
+ text-transform: uppercase;
+}
+
+.about-inner h2 em {
+ color: var(--c0);
+ font-family: var(--font-read);
+ font-weight: 400;
+ text-transform: none;
+}
+
+.about-inner p {
+ max-width: 720px;
+ margin-bottom: 22px;
+ color: var(--paper-soft);
+ font-family: var(--font-read);
+ font-size: clamp(19px, 2vw, 25px);
+ line-height: 1.42;
+}
+
+.about-links {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 24px;
+ margin-top: 38px;
+}
+
+.hero-link {
+ padding-bottom: 5px;
+ border-bottom: 1.5px solid var(--rule-strong);
+ color: var(--paper-soft);
+ font-family: var(--font-mono);
+ font-size: 13px;
+ text-decoration: none;
+ transition: color 0.16s ease, border-color 0.16s ease;
+}
+
+.hero-link:hover { color: var(--paper); border-color: var(--c0); }
+
 @media (max-width: 760px) {
  .stage-upper { padding-top: 72px; }
  .stage-vinyl-group { transform: scale(.72); transform-origin: top right; margin-left: -80px; }
@@ -1082,6 +1156,9 @@ img {
  .insert-columns { grid-template-columns: 1fr; }
  .insert-col + .insert-col { border-left: 0; border-top: 1px solid var(--rule); }
  .insert-head { flex-wrap: wrap; gap: 10px; }
+ .about-view { padding: 112px 24px calc(var(--player-h) + 42px); }
+ .about-inner h2 { margin-bottom: 30px; font-size: clamp(48px, 15vw, 76px); }
+ .about-inner p { font-size: 19px; line-height: 1.48; }
 }
 
 @media (max-width: 480px) {
