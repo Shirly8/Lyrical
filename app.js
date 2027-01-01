@@ -98,6 +98,7 @@ function createAlbumStage(album, albumIndex) {
     });
     rail.appendChild(item);
   });
+  section.appendChild(stage);
   albumsRoot.appendChild(section);
 }
 
