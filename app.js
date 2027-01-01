@@ -282,6 +282,7 @@ function updateScroll() {
 
 function bindRailInteraction(viewport, albumIndex) {
   let dragging = false;
+  let dragMoved = false;
   let startX = 0;
   let startOffset = 0;
 
@@ -298,19 +299,24 @@ function bindRailInteraction(viewport, albumIndex) {
 
   viewport.addEventListener('pointerdown', event => {
     dragging = true;
+    dragMoved = false;
     startX = event.clientX;
     startOffset = railOffsets[albumIndex] || 0;
-    viewport.setPointerCapture?.(event.pointerId);
-    viewport.classList.add('is-dragging');
   });
   viewport.addEventListener('pointermove', event => {
     if (!dragging) return;
+    if (!dragMoved && Math.abs(event.clientX - startX) < 6) return;
+    if (!dragMoved) {
+      dragMoved = true;
+      viewport.setPointerCapture?.(event.pointerId);
+      viewport.classList.add('is-dragging');
+    }
     setOffset(startOffset + event.clientX - startX);
   });
   const stopDragging = event => {
     if (!dragging) return;
     dragging = false;
-    viewport.releasePointerCapture?.(event.pointerId);
+    if (dragMoved) viewport.releasePointerCapture?.(event.pointerId);
     viewport.classList.remove('is-dragging');
   };
   viewport.addEventListener('pointerup', stopDragging);
