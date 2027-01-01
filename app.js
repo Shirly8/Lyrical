@@ -135,12 +135,17 @@ function playSong(song) {
   if (!song) return;
   currentSong = song;
   currentIndex = song.id;
-  music.src = `audio/${song.audioFile}`;
-  music.play().catch(error => console.warn('Playback was blocked:', error));
+  music.pause();
+  music.src = new URL(`audio/${encodeURIComponent(song.audioFile)}`, document.baseURI).href;
+  music.load();
   playerTitle.textContent = song.title;
   playerSub.textContent = `${song.album.name} · scene ${String(song.songIndex + 1).padStart(2, '0')}`;
   playerArt.src = song.album.poster;
   updatePlayingState();
+  music.play().catch(error => {
+    console.warn('Playback was blocked:', error);
+    playerSub.textContent = 'Press play to start this track';
+  });
 }
 
 function togglePlayback() {
@@ -357,6 +362,10 @@ function init() {
   music.volume = 1;
   music.addEventListener('play', updatePlayingState);
   music.addEventListener('pause', updatePlayingState);
+  music.addEventListener('error', () => {
+    if (currentSong) playerSub.textContent = 'Audio unavailable for this track';
+    updatePlayingState();
+  });
   music.addEventListener('ended', () => stepSong(1));
   music.addEventListener('timeupdate', () => {
     if (!Number.isFinite(music.duration)) return;
