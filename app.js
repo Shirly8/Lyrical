@@ -260,7 +260,7 @@ function updateScroll() {
       railOffsets[albumIndex] = manualOffset;
       const displayFloat = clamp(activeFloat - manualOffset / step, 0, album.songs.length - 1);
       const activeIndex = Math.round(displayFloat);
-      rail.style.transform = `translateX(${window.innerWidth / 2 - itemWidth / 2 - activeFloat * step + manualOffset}px)`;
+      rail.style.transform = `translateX(${window.innerWidth / 2 - itemWidth / 2 - displayFloat * step}px)`;
       rail.querySelectorAll('.rail-item').forEach((item, index) => {
         const distance = Math.abs(index - displayFloat);
         item.style.opacity = String(Math.max(0.22, 1 - distance * 0.28));
