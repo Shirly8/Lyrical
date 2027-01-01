@@ -869,6 +869,36 @@ img {
  background: var(--bg-deep);
 }
 
+.tape-card:focus-visible {
+ outline: 2px solid var(--paper);
+ outline-offset: 3px;
+}
+
+.tape-play {
+ position: absolute;
+ top: 44px;
+ right: 20px;
+ z-index: 2;
+ padding: 8px 10px;
+ background: var(--tape-color, var(--c0));
+ color: var(--ink-hard);
+ font-family: var(--font-mono);
+ font-size: 12px;
+ font-weight: 700;
+ text-transform: uppercase;
+ opacity: 0;
+ transform: translateY(5px);
+ transition: opacity 0.16s ease, transform 0.16s ease;
+ pointer-events: none;
+}
+
+.tape-card:hover .tape-play,
+.tape-card:focus-visible .tape-play,
+.tape-card.is-active .tape-play {
+ opacity: 1;
+ transform: translateY(0);
+}
+
 .tape-top {
  display: flex;
  justify-content: space-between;

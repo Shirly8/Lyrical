@@ -188,6 +188,14 @@ function renderPlaylists() {
   const playlists = MUSIC_DATA.playlists || [];
   let active = 0;
 
+  function playPlaylist(index) {
+    const playlist = playlists[index];
+    if (!playlist) return;
+    renderPlaylist(index);
+    const firstSong = songs.find(song => song.slug === playlist.slugs[0]);
+    if (firstSong) playSong(firstSong);
+  }
+
   function renderPlaylist(index) {
     active = index;
     const playlist = playlists[index];
@@ -212,12 +220,19 @@ function renderPlaylists() {
     const tape = document.createElement('button');
     tape.type = 'button';
     tape.className = 'tape-card';
+    tape.setAttribute('role', 'button');
+    tape.setAttribute('tabindex', '0');
     tape.style.setProperty('--tape-color', playlist.color);
-    tape.innerHTML = `<span class="tape-top">${playlist.tape}</span><img class="tape-cover" src="${playlist.cover}" alt=""><span class="tape-name">${playlist.name}</span><span class="tape-mood">${playlist.mood}</span>`;
-    tape.addEventListener('click', () => renderPlaylist(index));
+    tape.innerHTML = `<span class="tape-top">${playlist.tape}</span><img class="tape-cover" src="${playlist.cover}" alt=""><span class="tape-play">▶&nbsp; play mix</span><span class="tape-name">${playlist.name}</span><span class="tape-mood">${playlist.mood}</span>`;
+    tape.addEventListener('click', () => playPlaylist(index));
+    tape.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); playPlaylist(index); }
+    });
     tapes.appendChild(tape);
   });
   if (playlists.length) renderPlaylist(active);
+
+  document.getElementById('plPlayAllBtn').onclick = () => playPlaylist(active);
 }
 
 function showView(view) {
@@ -282,7 +297,6 @@ function init() {
   document.getElementById('musicTab').addEventListener('click', () => showView('music'));
   document.getElementById('playlistsTab').addEventListener('click', () => showView('playlists'));
   document.getElementById('aboutTab').addEventListener('click', () => showView('about'));
-  document.getElementById('plPlayAllBtn').addEventListener('click', () => playSong(songs[0]));
   document.querySelectorAll('.nav-chap').forEach(chap => chap.addEventListener('click', event => {
     event.preventDefault();
     document.getElementById(`album-${chap.dataset.chap}`)?.scrollIntoView({ behavior: 'smooth' });
