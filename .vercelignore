@@ -1,0 +1,19 @@
+# Local/system metadata
+.DS_Store
+**/.DS_Store
+
+# Unused prototype media
+Demonstration.mp4
+1.mp3
+Last words.mp3
+
+# Older prototypes that are not used by index.html
+index2.html
+app2.js
+style2.css
+
+# The app uses the M4A replacements for these tracks.
+audio/cherry-blossom.mp3
+audio/high-speed-chasing.mp3
+audio/lonely.mp3
+audio/sunbeam.mp3
