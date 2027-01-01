@@ -1,4 +1,5 @@
 const music = new Audio();
+const MUSIC_DATA = window.MUSIC_DATA;
 const albumsRoot = document.getElementById('albumsRoot');
 const playlistsView = document.getElementById('playlistsView');
 const aboutView = document.getElementById('aboutView');
@@ -50,7 +51,7 @@ function createAlbumStage(album, albumIndex) {
   const stage = document.createElement('div');
   stage.className = 'album-stage';
   stage.innerHTML = `
-    <video class="stage-video" muted playsinline autoplay loop preload="metadata" aria-hidden="true">
+    <video class="stage-video" muted playsinline autoplay loop preload="metadata" poster="${album.poster}" aria-hidden="true">
       <source src="${album.video}" type="video/mp4">
     </video>
     <div class="stage-veil"></div>

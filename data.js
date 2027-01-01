@@ -1,7 +1,7 @@
 // =========================================================================
 //  MUSIC DATA - Three Albums, Twenty-Eight Songs, Five Mixtapes
 // =========================================================================
-const MUSIC_DATA = {
+window.MUSIC_DATA = {
  albums: [
    {
      id: "alice-in-love",
