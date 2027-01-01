@@ -504,7 +504,11 @@ img {
  touch-action: pan-y;
  mask-image: linear-gradient(to right, transparent 0%, black 11%, black 89%, transparent 100%);
  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 11%, black 89%, transparent 100%);
+ cursor: ew-resize;
+ touch-action: pan-y;
 }
+
+.rail-viewport.is-dragging { cursor: grabbing; }
 
 /* Focused-slot tick: marks the centred card as the active track */
 .rail-viewport::before {

@@ -25,6 +25,7 @@ let currentSong = null;
 let currentIndex = -1;
 let isSeeking = false;
 let lastFrame = 0;
+const railOffsets = [];
 
 const clamp = (value, min = 0, max = 1) => Math.max(min, Math.min(max, value));
 const formatTime = seconds => {
@@ -251,13 +252,17 @@ function updateScroll() {
     const rail = document.getElementById(`rail-${albumIndex}`);
     const album = MUSIC_DATA.albums[albumIndex];
     const activeFloat = progress * Math.max(0, album.songs.length - 1);
-    const activeIndex = Math.round(activeFloat);
     if (rail) {
       const itemWidth = window.innerWidth < 650 ? Math.min(260, window.innerWidth - 48) : 340;
       const step = itemWidth + 24;
-      rail.style.transform = `translateX(${window.innerWidth / 2 - itemWidth / 2 - activeFloat * step}px)`;
+      const maxOffset = Math.max(0, (album.songs.length - 1) * step);
+      const manualOffset = clamp(railOffsets[albumIndex] || 0, -maxOffset, 0);
+      railOffsets[albumIndex] = manualOffset;
+      const displayFloat = clamp(activeFloat - manualOffset / step, 0, album.songs.length - 1);
+      const activeIndex = Math.round(displayFloat);
+      rail.style.transform = `translateX(${window.innerWidth / 2 - itemWidth / 2 - activeFloat * step + manualOffset}px)`;
       rail.querySelectorAll('.rail-item').forEach((item, index) => {
-        const distance = Math.abs(index - activeFloat);
+        const distance = Math.abs(index - displayFloat);
         item.style.opacity = String(Math.max(0.22, 1 - distance * 0.28));
         item.style.transform = `translateY(${Math.min(distance * 12, 28)}px) scale(${Math.max(0.82, 1 - distance * 0.045)})`;
         item.classList.toggle('is-active', index === activeIndex);
@@ -270,6 +275,43 @@ function updateScroll() {
   });
 }
 
+function bindRailInteraction(viewport, albumIndex) {
+  let dragging = false;
+  let startX = 0;
+  let startOffset = 0;
+
+  const getStep = () => (window.innerWidth < 650 ? Math.min(260, window.innerWidth - 48) : 340) + 24;
+  const getMaxOffset = () => Math.max(0, (MUSIC_DATA.albums[albumIndex].songs.length - 1) * getStep());
+  const setOffset = value => { railOffsets[albumIndex] = clamp(value, -getMaxOffset(), 0); };
+
+  viewport.addEventListener('wheel', event => {
+    const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+    if (!delta) return;
+    event.preventDefault();
+    setOffset((railOffsets[albumIndex] || 0) - delta);
+  }, { passive: false });
+
+  viewport.addEventListener('pointerdown', event => {
+    dragging = true;
+    startX = event.clientX;
+    startOffset = railOffsets[albumIndex] || 0;
+    viewport.setPointerCapture?.(event.pointerId);
+    viewport.classList.add('is-dragging');
+  });
+  viewport.addEventListener('pointermove', event => {
+    if (!dragging) return;
+    setOffset(startOffset + event.clientX - startX);
+  });
+  const stopDragging = event => {
+    if (!dragging) return;
+    dragging = false;
+    viewport.releasePointerCapture?.(event.pointerId);
+    viewport.classList.remove('is-dragging');
+  };
+  viewport.addEventListener('pointerup', stopDragging);
+  viewport.addEventListener('pointercancel', stopDragging);
+}
+
 function animate(now) {
   if (!lastFrame) lastFrame = now;
   lastFrame = now;
@@ -280,6 +322,7 @@ function animate(now) {
 function init() {
   flattenSongs();
   MUSIC_DATA.albums.forEach(createAlbumStage);
+  document.querySelectorAll('.rail-viewport').forEach((viewport, index) => bindRailInteraction(viewport, index));
   renderPlaylists();
 
   document.getElementById('playBtn').addEventListener('click', togglePlayback);
